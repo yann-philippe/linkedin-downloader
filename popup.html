@@ -1,0 +1,380 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>LinkedIn Saved → PDF</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600&family=DM+Mono:wght@400;500&display=swap');
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    :root {
+      --blue: #0A66C2;
+      --blue-dark: #004182;
+      --blue-light: #E8F0F9;
+      --text: #1C1C1C;
+      --muted: #6B7280;
+      --border: #E5E7EB;
+      --success: #057642;
+      --success-bg: #E8F5EE;
+      --warn: #B45309;
+      --warn-bg: #FEF3C7;
+      --error: #B91C1C;
+      --error-bg: #FEE2E2;
+      --bg: #F9FAFB;
+    }
+
+    body {
+      font-family: 'DM Sans', system-ui, sans-serif;
+      width: 340px;
+      background: #fff;
+      color: var(--text);
+      font-size: 13px;
+      line-height: 1.5;
+    }
+
+    .header {
+      background: var(--blue);
+      color: white;
+      padding: 16px 18px 14px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .header-icon {
+      width: 28px;
+      height: 28px;
+      background: white;
+      border-radius: 6px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .header-icon svg {
+      width: 18px;
+      height: 18px;
+      fill: var(--blue);
+    }
+
+    .header-text h1 {
+      font-size: 14px;
+      font-weight: 600;
+      letter-spacing: -0.2px;
+    }
+
+    .header-text p {
+      font-size: 11px;
+      opacity: 0.8;
+      font-weight: 300;
+    }
+
+    .body {
+      padding: 14px 16px;
+    }
+
+    .status-card {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 12px 14px;
+      margin-bottom: 12px;
+    }
+
+    .status-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .status-row + .status-row {
+      margin-top: 6px;
+      padding-top: 6px;
+      border-top: 1px solid var(--border);
+    }
+
+    .badge {
+      font-family: 'DM Mono', monospace;
+      font-size: 11px;
+      font-weight: 500;
+      background: var(--blue-light);
+      color: var(--blue);
+      padding: 2px 7px;
+      border-radius: 20px;
+    }
+
+    .badge.new {
+      background: var(--success-bg);
+      color: var(--success);
+    }
+
+    #wrong-page-msg {
+      display: none;
+      background: var(--warn-bg);
+      color: var(--warn);
+      border: 1px solid #FCD34D;
+      border-radius: 8px;
+      padding: 10px 12px;
+      font-size: 12px;
+      margin-bottom: 12px;
+      line-height: 1.5;
+    }
+
+    #wrong-page-msg a {
+      color: var(--warn);
+      font-weight: 600;
+    }
+
+    .btn {
+      width: 100%;
+      padding: 10px;
+      border-radius: 8px;
+      border: none;
+      cursor: pointer;
+      font-family: 'DM Sans', sans-serif;
+      font-size: 13px;
+      font-weight: 500;
+      transition: all 0.15s ease;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+
+    .btn-primary {
+      background: var(--blue);
+      color: white;
+    }
+
+    .btn-primary:hover:not(:disabled) {
+      background: var(--blue-dark);
+    }
+
+    .btn-primary:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+
+    .btn-secondary {
+      background: var(--bg);
+      color: var(--text);
+      border: 1px solid var(--border);
+      margin-top: 8px;
+    }
+
+    .btn-secondary:hover:not(:disabled) {
+      background: var(--border);
+    }
+
+    .progress-area {
+      display: none;
+      margin-top: 12px;
+    }
+
+    .progress-label {
+      display: flex;
+      justify-content: space-between;
+      font-size: 11px;
+      color: var(--muted);
+      margin-bottom: 6px;
+    }
+
+    .progress-bar {
+      height: 4px;
+      background: var(--border);
+      border-radius: 10px;
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      background: var(--blue);
+      border-radius: 10px;
+      transition: width 0.3s ease;
+      width: 0%;
+    }
+
+    .log-area {
+      display: none;
+      margin-top: 10px;
+      background: #F1F5F9;
+      border-radius: 6px;
+      padding: 8px 10px;
+      max-height: 120px;
+      overflow-y: auto;
+      font-family: 'DM Mono', monospace;
+      font-size: 10px;
+      color: var(--muted);
+      line-height: 1.7;
+    }
+
+    .log-line.ok { color: var(--success); }
+    .log-line.err { color: var(--error); }
+    .log-line.info { color: var(--blue); }
+
+    .result-card {
+      display: none;
+      background: var(--success-bg);
+      border: 1px solid #6EE7B7;
+      border-radius: 8px;
+      padding: 12px;
+      margin-top: 10px;
+      font-size: 12px;
+      color: var(--success);
+    }
+
+    .result-card strong {
+      display: block;
+      font-size: 13px;
+      margin-bottom: 4px;
+    }
+
+    .years-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 4px;
+      margin-top: 8px;
+    }
+
+    .year-tag {
+      background: white;
+      border: 1px solid #6EE7B7;
+      color: var(--success);
+      border-radius: 4px;
+      padding: 2px 8px;
+      font-family: 'DM Mono', monospace;
+      font-size: 11px;
+      cursor: pointer;
+    }
+
+    .year-tag:hover {
+      background: var(--success);
+      color: white;
+    }
+
+    .divider {
+      height: 1px;
+      background: var(--border);
+      margin: 12px 0;
+    }
+
+    .hint {
+      font-size: 11px;
+      color: var(--muted);
+      text-align: center;
+      line-height: 1.5;
+    }
+
+    .hint a {
+      color: var(--blue);
+      text-decoration: none;
+    }
+
+    .spinner {
+      width: 14px;
+      height: 14px;
+      border: 2px solid rgba(255,255,255,0.4);
+      border-top-color: white;
+      border-radius: 50%;
+      animation: spin 0.6s linear infinite;
+    }
+
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+  </style>
+</head>
+<body>
+
+<div class="header">
+  <div class="header-icon">
+    <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+      <path d="M6.5 2H17.5L22 6.5V21.5C22 21.8 21.8 22 21.5 22H2.5C2.2 22 2 21.8 2 21.5V2.5C2 2.2 2.2 2 2.5 2H6.5ZM8 7V9H16V7H8ZM8 11V13H16V11H8ZM8 15V17H13V15H8Z"/>
+    </svg>
+  </div>
+  <div class="header-text">
+    <h1>LinkedIn Saved → PDF</h1>
+    <p>Export de vos posts sauvegardés</p>
+  </div>
+</div>
+
+<div class="body">
+
+  <div id="wrong-page-msg">
+    ⚠️ Rendez-vous sur la page des posts sauvegardés LinkedIn :<br>
+    <a href="https://www.linkedin.com/my-items/saved-posts/" target="_blank">linkedin.com/my-items/saved-posts/</a>
+  </div>
+
+  <div id="status-card" class="status-card">
+    <div class="status-row">
+      <span>Posts en base</span>
+      <span class="badge" id="total-count">—</span>
+    </div>
+    <div class="status-row">
+      <span>Nouveaux détectés</span>
+      <span class="badge new" id="new-count">—</span>
+    </div>
+    <div class="status-row">
+      <span>Dernière synchro</span>
+      <span style="font-size:11px;color:var(--muted)" id="last-sync">jamais</span>
+    </div>
+  </div>
+
+  <button class="btn btn-primary" id="btn-scrape">
+    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+      <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+      <polyline points="7 10 12 15 17 10"/>
+      <line x1="12" y1="15" x2="12" y2="3"/>
+    </svg>
+    Récupérer les nouveaux posts
+  </button>
+
+  <button class="btn btn-secondary" id="btn-export" disabled>
+    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+      <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+      <polyline points="14 2 14 8 20 8"/>
+    </svg>
+    Générer les PDF
+  </button>
+
+  <div class="progress-area" id="progress-area">
+    <div class="progress-label">
+      <span id="progress-text">Chargement des posts…</span>
+      <span id="progress-pct">0%</span>
+    </div>
+    <div class="progress-bar">
+      <div class="progress-fill" id="progress-fill"></div>
+    </div>
+  </div>
+
+  <div class="log-area" id="log-area"></div>
+
+  <div class="result-card" id="result-card">
+    <strong>✅ Export terminé !</strong>
+    <span id="result-text"></span>
+    <div class="years-list" id="years-list"></div>
+  </div>
+
+  <div class="divider"></div>
+
+  <div class="hint">
+    Les posts sont stockés localement.<br>
+    <a href="#" id="btn-clear">Effacer toutes les données</a>
+  </div>
+
+</div>
+
+<script src="lib/common.js"></script>
+<script src="lib/pdf.js"></script>
+<script src="lib/scraper.js"></script>
+<script src="popup.js"></script>
+</body>
+</html>

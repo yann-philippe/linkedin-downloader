@@ -1,0 +1,31 @@
+{
+  "manifest_version": 3,
+  "name": "LinkedIn Saved Posts → PDF",
+  "version": "1.2.1",
+  "description": "Exporte vos posts LinkedIn sauvegardés en PDF par année, avec texte sélectionnable et images.",
+  "permissions": [
+    "activeTab",
+    "scripting",
+    "storage",
+    "unlimitedStorage"
+  ],
+  "host_permissions": [
+    "https://www.linkedin.com/*",
+    "https://media.licdn.com/*"
+  ],
+  "action": {
+    "default_popup": "popup.html",
+    "default_icon": {
+      "16": "icons/icon16.png",
+      "48": "icons/icon48.png",
+      "128": "icons/icon128.png"
+    }
+  },
+  "content_scripts": [
+    {
+      "matches": ["https://www.linkedin.com/my-items/saved-posts/*"],
+      "js": ["lib/content.js"],
+      "run_at": "document_idle"
+    }
+  ]
+}
